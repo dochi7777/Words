@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">
+<title>거리에서 주운 문장 — 느리게 걷고, 오래 간직하기</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="interface.css">
+</head>
+<body>
+<header class="header"><div class="brand"><img class="header-title-artwork" src="assets/header-title-141.png" alt="거리에서 주운 문장" width="3508" height="2480"></div><button id="openPerspective" class="perspective-button">나의 시선 · 세 갈래 골목 ↗</button><div class="header-tools"><div class="scene-actions"><div class="header-navigation"><button id="returnButton" class="glass-icon return-button" aria-label="시작 화면으로 돌아가 수집한 문장 초기화" title="산책 기록을 초기화하고 시작 화면으로 돌아갑니다">처음으로</button><button id="weatherButton" class="glass-icon" aria-haspopup="dialog" aria-controls="streetSettingsDialog" title="시간·날씨 바꾸기">거리 설정</button></div><button id="soundButton" class="glass-icon" aria-label="골목·빗소리·발자국 소리 켜기" title="골목·빗소리·발자국 소리 켜기" aria-pressed="false"><span class="sound-icon" aria-hidden="true">♫</span> <span>소리 꺼짐</span></button></div><button class="book-button" id="openBook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 5c-3-2-7-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-2-1-6-1-9 1Zm0 0v15"/></svg>나의 문장집 <span id="headerCount">0</span></button></div></header>
+<main>
+<section class="intro"><div><div class="eyebrow"><span>동네 산책 아카이브</span><span class="line"></span> VOL. 01</div><h1>길을 잃어도,<br>문장은 남으니까.</h1></div><div class="intro-right"><p>이름 없는 골목을 천천히 걸어보세요.<br>스쳐 지나간 벽 위에, 당신을 기다리는 문장이 있어요.</p><span class="coordinates">2002년, 서울 어딘가 · 오후 4:20 <span>↘</span></span></div></section>
+<section class="experience" aria-label="1인칭 골목 탐험">
+<canvas id="world" tabindex="0" aria-label="방향키 또는 WASD로 걷고 마우스를 드래그하여 둘러보는 3차원 골목"></canvas>
+<canvas id="rainCanvas" aria-hidden="true"></canvas>
+<button id="grandpaSpeech" class="grandpa-dialogue" type="button" aria-label="대화 상자 닫기" hidden><span id="grandpaDialogueText" class="grandpa-dialogue-text" aria-live="polite"></span></button>
+<div class="scene-grain"></div><div class="scene-top"><span class="location"><i></i> 이름 없는 골목</span></div>
+<div class="scene-label"><span>SEOUL, 2002 / ALLEY WALK</span><h2>그 시절 골목의<br>남겨진 문장들</h2><p>오늘은 조금, 돌아가도 괜찮아.</p></div>
+<div class="compass"><span>N</span><div>‹ <b id="compassValue">북서</b> ›</div></div>
+<div class="route-map" aria-label="골목 안내도"><svg viewBox="0 0 70 66" fill="none" aria-label="골목 경로와 현재 위치"><defs><pattern id="map-dot-art" width="1" height="1" patternContentUnits="objectBoundingBox"><image href="assets/map-dot-143.png" x="0" y="0" width="1" height="1" preserveAspectRatio="none"/></pattern></defs><circle id="mapPosition" cx="12" cy="56" r="3.85" style="fill:url(#map-dot-art)"/></svg><small>돌아가는 골목</small></div><div class="crosshair" aria-hidden="true"></div>
+<div class="scene-bottom"><div class="walk-status"><span class="live-dot"></span> 천천히 걷는 중 <span class="divider">/</span> <span id="distance">0</span> m</div><button id="helpButton" class="help-button">? <span>산책 안내</span></button></div>
+<div class="mobile-controls" aria-label="이동 조작"><button data-key="ArrowUp" aria-label="앞으로"><img src="assets/move-up-145.png" alt="" aria-hidden="true" draggable="false"></button><div><button data-key="ArrowLeft" aria-label="왼쪽으로 회전"><img src="assets/move-left-145.png" alt="" aria-hidden="true" draggable="false"></button><button data-key="ArrowDown" aria-label="뒤로"><img src="assets/move-down-145.png" alt="" aria-hidden="true" draggable="false"></button><button data-key="ArrowRight" aria-label="오른쪽으로 회전"><img src="assets/move-right-145.png" alt="" aria-hidden="true" draggable="false"></button></div></div>
+<div class="error" id="error" hidden>이 골목을 보려면 WebGL을 지원하는 브라우저가 필요해요.</div>
+</section>
+<section class="walk-footer"><div class="controls"><span class="keygroup"><kbd>W</kbd><span><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span></span><span>방향키로 걷기 · <kbd>Shift</kbd> + 앞으로 빠르게</span><span class="control-separator drag-separator"></span><svg width="17" height="23" viewBox="0 0 17 23" fill="none" stroke="currentColor"><rect x="1" y="1" width="15" height="21" rx="7.5"/><path d="M8.5 1v7"/></svg><span>드래그해서 둘러보기</span><span class="control-separator"></span><span>문장을 클릭해 보기</span></div><div class="progress"><span>발견한 문장</span><b><span id="count">00</span><i>/ <span id="totalCount">10</span></i></b><div id="progressDots" class="progress-dots"></div></div></section>
+<footer><span>어떤 문장은, 걷는 사람에게만 보인다.</span><span>걷고 · 발견하고 · 간직하기 <span class="footer-star">✳</span></span></footer>
+</main>
+<dialog id="photoDialog" class="photo-dialog" aria-label="1번 문장의 실제 사진과 감상" aria-describedby="photoReflection">
+ <div class="photo-layout">
+  <div class="photo-dismiss">
+   <figure class="annotated-photo"><img id="sentencePhoto" src="assets/sentence-01.jpg" alt="인생은 인간이 철들만큼 길지 않다라고 손으로 쓴 골목 안내판 사진" decoding="async"></figure>
+  </div>
+  <div id="photoStory" class="photo-story" tabindex="0" role="region" aria-label="문장에 대한 나의 기록"><h2 id="photoTitle" class="photo-story-title"></h2>
+  <div id="photoReflection" class="photo-reflection" tabindex="-1">
+   <p>철이 든다는 건, 언젠가 끝나는 일인 줄 알았다.</p>
+   <p>하지만 우리는 늘 조금씩 모자란 채로 하루를 건넌다.</p>
+   <p>다 알게 된 다음에야 살기 시작할 수는 없으니까.</p>
+   <p>서툰 마음도 데리고, 지금의 시간을 지나가야겠다.</p>
+   <p>완벽히 어른이 되기보다 오늘을 놓치지 않는 쪽으로.</p>
+  </div>
+  </div>
+  <div class="photo-actions"><button id="savePhotoSentence" class="photo-save">수집하기</button><button id="closePhoto" class="photo-decline">수집하지 않기</button></div>
+ </div>
+</dialog>
+<dialog id="sentenceDialog"><div class="paper-preview" id="paperPreview"><span class="paper-pin"></span><blockquote id="sentenceText"></blockquote></div><div id="sentencePersonalRecord" class="sentence-personal-record"></div><div class="sentence-actions"><button class="primary" id="saveSentence">수집하기</button><button class="primary" id="declineSentence" data-close>수집하지 않기</button></div></dialog>
+<dialog id="bookDialog" class="book-dialog"><button class="close" data-close aria-label="닫기">×</button><h2>나의 문장집<span id="bookCount">0</span></h2><div id="bookList"></div><button id="exportButton" class="export-button">영수증 PDF 내려받기 ↓</button></dialog>
+<dialog id="helpDialog" aria-labelledby="helpTitle"><h2 id="helpTitle">산책 안내</h2><div class="help-copy"><p>W·A·S·D 또는 방향키로 골목을 걸어요.<br>Shift를 누른 채 앞으로 가면 더 빠르게 걸을 수 있어요.<br>화면을 누른 채 드래그하면 주위를 둘러볼 수 있어요.</p>
+<p>벽에 붙은 문장을 클릭하면 사진과 글을 볼 수 있어요.<br>마음에 드는 문장은 ‘수집하기’를 눌러 모아보세요.<br>수집하지 않고 돌아가려면 ‘수집하지 않기’를 눌러주세요.</p>
+<p>문장을 수집하면 그 이야기를 품은 인물이 나타나요.<br>문장마다 다른 색이 번지며 골목을 다채롭게 채워요.</p>
+<p>수집한 문장은 ‘나의 문장집’에 기록돼요.<br>문장집에서는 모은 문장을 영수증으로 내려받을 수 있어요.</p>
+<p>위쪽 ‘거리 설정’에서 시간과 날씨를 바꿔보세요.<br>‘처음으로’를 누르면 시작 화면으로 돌아가며,<br>수집한 문장과 이동 거리가 초기화돼요.</p></div><button type="button" class="help-close" data-close>닫기</button></dialog>
+<dialog id="streetSettingsDialog" class="street-settings-dialog" aria-labelledby="streetSettingsTitle">
+ <div class="settings-heading"><h2 id="streetSettingsTitle">거리 설정</h2></div>
+ <form id="streetSettingsForm">
+  <p class="settings-description">걷고 싶은 거리의 모습을 골라보세요.</p>
+  <fieldset><legend>시간</legend><div id="street-time" class="settings-options"></div></fieldset>
+  <fieldset><legend>날씨</legend><div id="street-weather" class="settings-options"></div></fieldset>
+  <p id="streetSettingsSummary" class="settings-summary" aria-live="polite"></p>
+  <div class="settings-actions"><button type="button" id="cancelStreetSettings" class="primary">취소</button><button type="submit" class="primary">적용하기</button></div>
+ </form>
+</dialog>
+<dialog id="perspectiveDialog" class="perspective-dialog" aria-labelledby="perspectiveTitle">
+ <h2 id="perspectiveTitle">나의 시선 · 세 갈래 골목</h2>
+ <div class="perspective-scroll">
+ <nav id="perspectiveTabs" class="perspective-tabs" aria-label="세 가지 문장 분류"></nav>
+ <div id="perspectiveList" class="perspective-list"></div>
+ </div>
+ <button type="button" class="perspective-close" data-close>닫기</button>
+</dialog>
+<dialog id="startDialog" class="start-screen" aria-labelledby="startTitle">
+ <div class="start-panel">
+  <h1 id="startTitle" tabindex="-1" autofocus><img class="start-title-artwork" src="assets/title-artwork-148.png" alt="거리에서 주운 문장" width="1080" height="1080" fetchpriority="high"></h1>
+  <div class="start-actions">
+   <button id="startButton" class="start-primary">시작하기</button>
+   <button id="projectButton" class="start-secondary">프로젝트 설명</button>
+  </div>
+ </div>
+</dialog>
+<dialog id="projectDialog" class="project-dialog" aria-labelledby="projectTitle">
+ <h2 id="projectTitle">거리에서 주운 문장</h2>
+ <div class="project-copy">
+ <p>평소 거리를 걸으며 곳곳에 적힌 문장들을 살펴보는 것을 좋아합니다. 누군가 무심코 남긴 낙서부터 가게 앞에 붙은 안내문, 벽에 적힌 짧은 글귀까지. 쉽게 지나칠 수 있는 문장들이지만, 그 안에는 저마다의 사연과 감정, 문장이 쓰이게 된 이유가 담겨 있을 것이라 생각했습니다. 같은 문장이라도 읽는 사람의 경험과 가치관에 따라 다르게 해석될 수 있다는 점 또한 흥미롭게 다가왔습니다.</p>
+ <p>‘거리에서 주운 문장’은 이러한 개인적인 관심에서 출발한 웹 아카이빙 프로젝트입니다. 일상 속에서 발견한 문장들을 수집하고, 저만의 주관적인 기준에 따라 해석하고 분류하여 하나의 웹사이트에 담았습니다. 단순히 거리의 문장을 기록하는 것을 넘어, 문장을 바라보는 저의 시선과 분류 방식 자체를 통해 제 생각과 가치관을 드러내고자 했습니다. 또한 웹사이트를 방문하는 사람들도 제가 수집한 문장들을 살펴보며 각자의 방식으로 해석하고, 평소 무심코 지나쳤던 일상 속 문장들에 새로운 관심을 갖게 되기를 바랍니다.</p>
+ </div>
+ <button type="button" class="project-close" data-close>닫기</button>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+<script src="receipt.js"></script>
+<script src="weather.js"></script>
+<script src="story-data.js"></script>
+<script src="perspective.js"></script>
+<script src="street-settings.js"></script>
+<script src="color-spread.js"></script>
+<script src="alley-layout.js"></script>
+<script src="paper-artwork.js"></script>
+<script src="character-artwork.js"></script>
+<script src="character-04-artwork.js"></script>
+<script src="character-05-artwork.js"></script>
+<script src="character-06-artwork.js"></script>
+<script src="character-07-artwork.js"></script>
+<script src="character-08-artwork.js"></script>
+<script src="character-09-artwork.js"></script>
+<script src="character-10-artwork.js"></script>
+<script src="paper-walker.js"></script>
+<script src="utility-poles.js"></script>
+<script src="third-alley.js"></script>
+<script src="road-details.js"></script>
+<script src="surface-cleanup.js"></script>
+<script src="street-lamp-glow.js"></script>
+<script src="dialogue-fit.js"></script>
+<script src="app.js"></script>
+</body></html>

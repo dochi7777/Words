@@ -1,0 +1,932 @@
+/* Interface only. The alley renderer and game behavior remain in app.js. */
+:root{--font-small:12px;--font-body:16px;--font-heading:24px;--font-display:40px;--frame:0px;--top:80px;--bottom:68px;--line:#111;--paper:#fff;--ink:#111}
+html,body{background:#fff;color:#111;font-family:'MinSans',sans-serif}
+button{font-family:inherit;font-weight:400;letter-spacing:-.02em}
+button:focus-visible,a:focus-visible{outline:2px solid #111;outline-offset:4px}
+button:disabled{cursor:default}
+main{inset:var(--frame);border:1px solid var(--line);padding:0}
+.header{position:fixed;inset:var(--frame) var(--frame) auto;height:var(--top);min-height:0;margin:0;padding:0 30px;border:1px solid var(--line);border-bottom:0;display:flex;align-items:center;justify-content:space-between;gap:24px;background:#fff;pointer-events:auto;max-width:none;z-index:4}
+.header .brand{display:block;font-size:var(--font-heading);font-weight:500;line-height:1.4;letter-spacing:-.04em;white-space:nowrap;color:#111}
+.header-tools,.header .scene-actions{position:static;display:flex;align-items:center;gap:24px;pointer-events:auto}
+.header .scene-actions{gap:22px}
+.header .header-navigation{display:flex;align-items:center;gap:24px}
+.header .glass-icon,.header .book-button{position:static;display:flex;align-items:center;justify-content:center;width:auto;height:auto;min-width:0;padding:8px 0;gap:7px;border:0;background:none;color:#111;backdrop-filter:none;box-shadow:none;border-radius:0;font-size:var(--font-body);line-height:1.5}
+.header #weatherButton,.header .glass-icon span{font-size:var(--font-body)}
+.header .glass-icon:hover,.header .book-button:hover{text-decoration:underline;text-underline-offset:5px}
+.header .book-button{padding-left:24px;border-left:1px solid #111}
+.header .book-button svg{width:18px;height:18px}
+.header .book-button>span{background:none;min-width:0;padding:0 0 0 3px;font-size:var(--font-small)}
+.experience{inset:var(--top) 0 var(--bottom);width:100%;height:auto;min-height:0;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#fff;border-radius:0}
+.scene-grain{background:none;box-shadow:none}
+.scene-top{position:absolute;top:20px;left:24px;right:24px;height:auto}
+.location{background:#fff;border:1px solid #111;padding:10px 13px;font-size:var(--font-small);line-height:1.4;letter-spacing:0;color:#111;backdrop-filter:none;border-radius:0;max-width:none}
+.location i{display:none}
+.compass{top:23px;right:28px;gap:7px;color:#111;text-shadow:none;font-size:var(--font-small);background:#fff;padding:6px 10px}
+.route-map{top:92px;right:24px;padding:15px;background:#fff;border:1px solid #111;backdrop-filter:none;border-radius:0}
+.route-map small{font-size:var(--font-small);letter-spacing:0;margin-top:10px}
+.scene-bottom{left:24px;right:24px;bottom:22px;color:#111;text-shadow:none}
+.walk-status{background:#fff;border:1px solid #111;padding:10px 12px;gap:8px;font-size:var(--font-small);letter-spacing:0}
+.walk-status .live-dot{display:none}
+.help-button{padding:10px 12px;background:#fff;border:1px solid #111;font-size:var(--font-body)}
+.help-button span{font-size:var(--font-small);margin-left:8px}
+.discovery{left:50%;bottom:24px;transform:translateX(-50%);width:310px;min-width:0;padding:18px 20px;background:#fff;border:1px solid #111;border-radius:0;box-shadow:none;backdrop-filter:none}
+.discovery-tag{font-size:var(--font-small);letter-spacing:0;color:#555}
+.discovery-name{font-size:var(--font-heading);font-weight:400;line-height:1.45;margin:10px 0 18px;letter-spacing:-.04em}
+.discovery button{padding-top:13px;border-color:#111;font-size:var(--font-small)}
+.discovery button:hover{text-decoration:underline;text-underline-offset:4px}
+.walk-footer{position:absolute;inset:auto 0 0;height:var(--bottom);display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0;padding:0 24px;background:#fff;border:0;z-index:2}
+.walk-footer .controls{position:static;transform:none;display:flex;gap:7px;padding:0;border:0;background:none;font-size:var(--font-small);white-space:nowrap;border-radius:0}
+.walk-footer .keygroup{display:none}
+.walk-footer .keygroup+span{display:inline}
+.walk-footer .controls svg{width:15px;height:21px}
+.walk-footer .control-separator{margin:0 8px;background:#111;height:18px}
+.walk-footer kbd{font-family:inherit;font-size:var(--font-small);border:1px solid #111;box-shadow:none;background:#fff;min-width:21px;padding:2px 4px}
+.walk-footer .progress{position:static;display:flex;gap:13px;padding:0;border:0;background:none;font-size:var(--font-small);white-space:nowrap}
+.walk-footer .progress b{font-size:inherit;font-weight:400;letter-spacing:0}
+.walk-footer .progress i{font-size:var(--font-small);padding-left:7px}
+.walk-footer .progress-dots{display:none}
+.mobile-controls{right:24px;bottom:80px;gap:4px}
+.mobile-controls div{gap:4px}
+.experience .mobile-controls button{width:34px;height:34px;background:#fff;border:1px solid #111;color:#111;backdrop-filter:none;border-radius:0;font-size:var(--font-body)}
+.experience .mobile-controls button:hover,.experience .mobile-controls button.pressed{background:#111;color:#fff}
+.toast{bottom:calc(var(--frame) + var(--bottom) + 20px);background:#fff;color:#111;border:1px solid #111;border-radius:0;box-shadow:none;padding:14px 22px;font-size:var(--font-body);max-width:calc(100vw - 48px);text-align:center}
+/* White pages with a single rule separate titles, content and actions. */
+dialog{border:1px solid #111;border-radius:0;background:#fff;color:#111;box-shadow:none;padding:48px;width:min(640px,calc(100% - 40px));max-height:calc(100dvh - 64px)}
+dialog::backdrop{background:#ffffffb3;backdrop-filter:blur(3px)}
+dialog .close{top:14px;right:18px;width:32px;height:32px;padding:0;font-size:var(--font-heading);line-height:1;color:#111}
+dialog h2,.book-dialog h2,.project-dialog h2,#helpDialog h2{font-family:inherit;font-size:var(--font-display);line-height:1.3;font-weight:400;letter-spacing:-.045em;margin:0 0 30px;padding-bottom:28px;border-bottom:1px solid #111}
+.book-dialog h2 span{font-family:inherit;font-size:var(--font-body);font-weight:400;color:#111;margin-left:14px}
+.project-dialog p,#helpDialog p{font-size:var(--font-body);line-height:2;letter-spacing:-.015em;margin:24px 0}
+#helpDialog>.eyebrow{display:none}
+.project-dialog .project-ending{font-weight:400;margin:28px 0;padding-top:24px;border-color:#111}
+.book-entry{padding:24px 0 30px;border-color:#111}
+.book-entry small{font-size:var(--font-small);color:#555}
+.book-entry p{font:400 var(--font-heading)/1.7 'MinSans',sans-serif;letter-spacing:-.035em;margin:12px 0 0}
+.empty-book{font-size:var(--font-body);line-height:2;color:#555;padding:44px 0 55px}
+dialog .primary,.export-button{border:1px solid #111;background:#fff;color:#111;border-radius:0;font-size:var(--font-body);line-height:1.5;padding:16px 20px;box-shadow:none}
+dialog .primary:hover,.export-button:hover{background:#111;color:#fff}
+dialog .primary:disabled,.export-button:disabled{background:#fff;color:#777;border-color:#aaa;opacity:1}
+.export-button{width:100%;text-align:left;margin-top:30px}
+.paper-preview{transform:none;box-shadow:none;padding:30px 18px;border:0!important;border-top:1px solid #111!important;border-bottom:1px solid #111!important}
+.paper-pin{display:none}
+.paper-preview blockquote{font:400 var(--font-heading)/1.8 'MinSans',sans-serif;letter-spacing:-.03em}
+.modal-eyebrow{margin:0 35px 24px 0;font-size:var(--font-small);line-height:1.6;letter-spacing:0}
+.sentence-description{font-size:var(--font-body);line-height:1.9}
+/* The title screen retains its three elements and the moving alley behind it. */
+dialog.start-screen[open]{inset:var(--frame);width:calc(100vw - var(--frame)*2);height:calc(100dvh - var(--frame)*2);max-height:none;padding:0;display:flex;align-items:stretch;border:1px solid #111;background:#ffffffb8;overflow:auto}
+.start-screen::backdrop{background:#ffffff38;backdrop-filter:none}
+.start-panel{width:100%;min-height:100%;padding:0;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:72px;text-align:left;background:none;container-type:inline-size}
+.start-panel h1{font-family:'MinSans',sans-serif;font-size:var(--font-display);font-weight:450;line-height:1.3;letter-spacing:-.05em;white-space:nowrap;text-wrap:nowrap;margin:0;padding:clamp(45px,9vh,110px) clamp(24px,5vw,80px);border:0;outline:none}
+.start-actions{display:flex;justify-content:flex-end;gap:0;width:100%;margin-top:auto;border-top:1px solid #111;background:#fff}
+.start-actions button{flex:0 1 260px;width:auto;min-width:0;min-height:92px;padding:24px 36px;justify-content:center;font-size:var(--font-body);font-weight:400;border:0;border-left:1px solid #111;background:#fff;color:#111;transition:none}
+.start-actions .start-primary,.start-actions .start-secondary{background:#fff;color:#111}
+.start-actions button:hover{background:#111;color:#fff}
+/* Photos remain unframed, with their reflection and optional collection action. */
+dialog.photo-dialog[open]{padding:64px clamp(24px,5vw,80px) 32px;background:#fff;color:#111;cursor:default}
+.photo-dialog::backdrop{background:#fff;backdrop-filter:none}
+.photo-layout{width:min(1320px,100%);grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:clamp(32px,5vw,80px);row-gap:32px}
+.photo-reflection{width:100%;max-width:100%}
+.photo-reflection,.photo-reflection p{color:#111;cursor:default}
+.photo-reflection p{font-size:var(--font-body);line-height:1.95;font-weight:400;margin-bottom:16px}
+.photo-dialog img{max-height:calc(100dvh - 210px);box-shadow:none;border:0}
+.photo-dialog .photo-close{top:18px;right:24px;border:0;background:#fff;color:#111;font-size:var(--font-display);width:40px;height:40px}
+.photo-dialog .photo-save{grid-column:1/-1;justify-self:stretch;margin-top:0;padding:19px 24px;min-width:0;width:100%;border:0;border-top:1px solid #111;background:#fff;color:#111;text-align:right;font-size:var(--font-body);font-weight:400}
+.photo-dialog .photo-save:hover{background:#111;color:#fff}
+.photo-dialog .photo-save:disabled{background:#fff;color:#666;cursor:default}
+@media(max-width:1100px){
+ .header{padding:0 22px;gap:16px}.header .brand{font-size:var(--font-body)}.header-tools,.header .scene-actions{gap:16px}.header .book-button{padding-left:16px}
+ .walk-footer .controls{font-size:var(--font-small);gap:6px}.walk-footer .control-separator{margin:0 4px}.walk-footer .controls svg,.walk-footer .controls svg+span,.walk-footer .drag-separator{display:none}
+ .discovery{left:50%;bottom:24px;transform:translateX(-50%);width:280px}
+}
+@media(max-width:760px){
+ :root{--frame:0px;--top:112px;--bottom:58px}
+ .header{padding:16px 18px;display:grid;grid-template-columns:1fr;align-content:space-between;gap:10px}.header .brand{font-size:var(--font-body)}.header-tools{justify-content:space-between;gap:12px}.header .scene-actions{gap:18px}.header .book-button{padding-left:0;border:0}.header .glass-icon,.header .book-button,.header #weatherButton,.header .glass-icon span{font-size:var(--font-small);padding:3px 0}
+ .walk-footer{padding:0 18px}.walk-footer .controls{display:none}.walk-footer .progress{width:100%;justify-content:space-between}
+ .scene-top{left:16px;right:16px;top:16px}.location{font-size:var(--font-small);padding:9px 11px}.compass{display:none}.route-map{top:16px;right:16px;padding:10px}.route-map svg{width:45px;height:44px}.route-map small{display:none}
+ .scene-bottom{left:16px;right:16px;bottom:16px}.walk-status{font-size:var(--font-small);padding:9px}.help-button{padding:8px 10px}.help-button span{font-size:var(--font-small)}
+ .discovery{left:16px;bottom:78px;transform:none;width:calc(100% - 165px);min-width:145px;padding:14px}.discovery-name{font-size:var(--font-body);margin:8px 0 14px}.discovery-tag{font-size:var(--font-small)}.discovery button{font-size:var(--font-small)}
+ .mobile-controls{right:16px;bottom:78px}.experience .mobile-controls button{width:32px;height:32px}
+ dialog{padding:42px 26px 28px;width:calc(100% - 32px);max-height:calc(100dvh - 32px)}
+ dialog h2,.book-dialog h2,.project-dialog h2,#helpDialog h2{font-size:var(--font-heading);padding-bottom:22px;margin-bottom:24px}.project-dialog p,#helpDialog p{font-size:var(--font-body)}
+ .start-panel{gap:40px}.start-panel h1{font-size:var(--font-display);padding:60px 22px;letter-spacing:-.055em}.start-actions button{flex:1;min-height:80px;font-size:var(--font-body);padding:22px 12px}.start-actions button:first-child{border-left:0}
+ dialog.photo-dialog[open]{padding:66px 24px 24px}.photo-layout{grid-template-columns:minmax(0,1fr);gap:26px}.photo-dialog .photo-dismiss{max-width:100%}.photo-dialog img{max-height:39dvh}.photo-reflection{width:100%;max-width:100%}.photo-reflection p{font-size:var(--font-body);line-height:1.9;margin-bottom:10px}.photo-dialog .photo-save{font-size:var(--font-body);padding:18px 0}.photo-dialog .photo-close{top:12px;right:14px}
+}
+@media(max-width:540px){
+ .header{grid-template-columns:minmax(0,1fr) auto;column-gap:8px}
+ .header .brand{grid-column:1;grid-row:1;font-size:var(--font-body)}
+ .header-tools{display:contents}
+ .header .book-button{grid-column:2;grid-row:1;font-size:var(--font-small);gap:5px}
+ .header .book-button svg{width:15px;height:15px}
+ .header .scene-actions{grid-column:1/-1;grid-row:2;justify-content:space-between;gap:10px;width:100%}
+ .header .glass-icon,.header #weatherButton,.header .glass-icon span{font-size:var(--font-small)}
+}
+@media(max-height:560px) and (min-width:761px){
+ :root{--frame:0px;--top:60px;--bottom:48px}.header .brand{font-size:var(--font-body)}.route-map{display:none}.discovery{width:260px;bottom:16px;padding:12px 16px}.discovery-name{font-size:var(--font-body);margin:6px 0 10px}.mobile-controls{bottom:65px}.scene-bottom{bottom:16px}.start-panel h1{padding:35px 40px;font-size:var(--font-display)}.start-actions button{min-height:64px;padding:18px 24px;font-size:var(--font-body)}.photo-dialog img{max-height:calc(100dvh - 170px)}
+}
+
+/* Four shared sizes: captions 12, body/actions 16, headings 24, title 40. */
+html,body{font-size:var(--font-body)}
+.paper-preview>span:last-child{font-size:var(--font-small)}
+.start-panel{gap:0}
+.start-panel h1{display:flex;align-items:center;justify-content:center;flex:0 0 var(--top);height:var(--top);min-height:var(--top);padding:0 20px;text-align:center;font-size:var(--font-display);font-weight:450;line-height:1.25;letter-spacing:-.04em;background:#fff;border:0;border-bottom:1px solid var(--line)}
+.start-screen,.start-panel h1,.start-actions,.start-actions button{border-color:var(--line)}
+.start-actions .start-primary:hover,.start-actions .start-secondary:hover,
+.start-actions .start-primary:focus-visible,.start-actions .start-secondary:focus-visible{background:#111;color:#fff;border-color:var(--line)}
+@media(max-width:1100px){.walk-footer .controls{gap:5px}.walk-footer .control-separator{margin:0 3px}}
+@media(max-width:760px){.start-panel h1{font-size:var(--font-heading)}.header .brand{font-size:var(--font-body)}}
+
+/* The photographer's record: four categories and notes beside the original. */
+body.at-start .perspective-button{visibility:hidden}
+.perspective-button{position:absolute;left:24px;top:72px;padding:10px 13px;border:1px solid var(--line);border-radius:0;background:#fff;color:#111;font-size:var(--font-small);pointer-events:auto}
+.perspective-button:hover{background:#111;color:#fff}
+.story-label{font:400 var(--font-small)/1.6 'MinSans',sans-serif;margin:0 0 12px;color:#555;letter-spacing:0}
+dialog.photo-dialog[open]{align-items:start}
+.photo-layout{align-items:start;margin:auto}
+.photo-dialog .photo-dismiss{position:sticky;top:0;max-width:100%;margin:0}
+.annotated-photo{position:relative;display:grid;width:fit-content;max-width:100%;margin:0}
+.photo-dialog .annotated-photo img{max-height:calc(100dvh - 160px);max-width:100%;display:block}
+.photo-annotations{position:absolute;inset:0;pointer-events:none}
+.photo-marker{position:absolute;transform:translate(-50%,-50%);width:32px;height:32px;border:1px solid #111;background:#fff;color:#111;padding:0;display:grid;place-items:center;font-size:var(--font-small);pointer-events:auto;box-shadow:2px 2px 0 #111}
+.photo-marker::after{content:'';position:absolute;top:calc(100% + 5px);left:-16px;width:58px;border-bottom:2px solid #111;transform:rotate(-7deg)}
+.photo-marker[aria-pressed=true],.photo-marker:hover{background:#111;color:#fff}
+.photo-story{min-width:0}
+.story-meta{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:18px;margin-bottom:24px;border-bottom:1px solid #111;font-size:var(--font-small)}
+.example-label{border:1px solid #aaa;padding:3px 7px;color:#555;white-space:nowrap}
+.example-label[hidden]{display:none}
+.story-section{margin-bottom:26px}
+.story-section p{font-size:var(--font-body);font-weight:400;line-height:1.85;margin:0;word-break:keep-all}
+.photo-reflection p{font-size:var(--font-body);line-height:1.85;margin:0 0 6px}
+.annotation-section{border-top:1px solid #111;margin-top:28px;padding-top:22px}
+.annotation-note{display:grid;grid-template-columns:28px 1fr;gap:8px 12px;text-align:left;width:100%;padding:12px 0;margin:0;border:0;border-bottom:1px solid #ddd;background:#fff;color:#111}
+.annotation-number{font-size:var(--font-small);grid-column:1;grid-row:1/3;padding-top:3px}
+.annotation-word{font-size:var(--font-body);text-decoration:underline;text-underline-offset:4px}
+.annotation-thought{grid-column:2;font-size:var(--font-small);line-height:1.85;word-break:keep-all}
+.annotation-note[aria-pressed=true]{padding-left:12px;padding-right:12px;border-left:2px solid #111;background:#f3f3f3}
+.photo-transcript{margin-top:22px;font-size:var(--font-small);line-height:1.8}
+.photo-transcript summary{cursor:pointer}
+.photo-transcript p{white-space:pre-line;font-size:var(--font-body)}
+.photo-dialog .photo-save{position:sticky;bottom:-32px;z-index:2;background:#fff}
+.sentence-personal-record{border-top:1px solid #111;padding-top:20px;margin:24px 0}
+.unwritten-note{font-size:var(--font-small);line-height:1.8;color:#555}
+.book-read{margin-top:20px;background:#fff;border:0;border-bottom:1px solid #111;padding:6px 0;font-size:var(--font-small);text-align:left}
+.book-read:hover{background:#111;color:#fff}
+.perspective-dialog{width:min(1040px,calc(100% - 48px));padding:48px;max-height:calc(100dvh - 48px)}
+.perspective-dialog h2{margin-bottom:24px}
+.perspective-preface{font-size:var(--font-body);line-height:1.85;margin-bottom:16px}
+.example-disclosure{font-size:var(--font-small);line-height:1.8;color:#666;margin:0 0 32px}
+.perspective-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #111;border-left:1px solid #111}
+.perspective-tab{display:flex;flex-direction:column;align-items:start;justify-content:space-between;gap:16px;padding:18px;border:0;border-right:1px solid #111;border-bottom:1px solid #111;background:#fff;color:#111;text-align:left;font-size:var(--font-body);line-height:1.6;word-break:keep-all}
+.perspective-tab small{font-size:var(--font-small)}
+.perspective-tab[aria-pressed=true],.perspective-tab:hover{background:#111;color:#fff}
+.perspective-intro{font-size:var(--font-body);line-height:1.8;margin:32px 0}
+.perspective-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+.perspective-entry{display:flex;flex-direction:column;text-align:left;align-items:stretch;padding:0;border:0;border-top:1px solid #111;background:#fff;color:#111}
+.perspective-image{height:220px;display:flex;align-items:center;justify-content:center;margin:20px 0;background:#f4f4f4;overflow:hidden}
+.perspective-image img{max-width:100%;width:100%;height:100%;object-fit:contain}
+.perspective-text-preview{font-size:var(--font-heading);line-height:1.6;white-space:pre-line;padding:24px}
+.perspective-copy small{font-size:var(--font-small);color:#555}
+.perspective-copy h3{font-size:var(--font-heading);line-height:1.5;font-weight:400;margin:12px 0;letter-spacing:-.03em}
+.perspective-copy p{font-size:var(--font-body);line-height:1.8;margin:0 0 20px;word-break:keep-all}
+.perspective-link{font-size:var(--font-small);padding-bottom:4px;border-bottom:1px solid #111}
+.perspective-entry:hover .perspective-link{background:#111;color:#fff}
+@media(max-width:760px){
+ .perspective-button{top:65px;left:16px;padding:9px 11px}
+ .photo-dialog .photo-dismiss{position:static}
+ .photo-dialog .annotated-photo img{max-height:45dvh}
+ .photo-dialog .photo-save{bottom:-24px}
+ .story-meta{margin-bottom:22px}.story-section{margin-bottom:24px}
+ .perspective-dialog{width:calc(100% - 24px);padding:42px 22px 28px;max-height:calc(100dvh - 24px)}
+ .perspective-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.perspective-tab{padding:14px;gap:10px}
+ .perspective-list{grid-template-columns:minmax(0,1fr);gap:36px}.perspective-image{height:240px}
+}
+
+/* The text stays unobstructed: underlines on the photo, numbers in a side gutter. */
+.photo-dialog .photo-dismiss{padding-right:44px;box-sizing:border-box}
+.photo-marker{left:auto;right:-40px;transform:translateY(-50%);width:28px;height:26px;background:var(--annotation-accent);color:#111;border:1px solid #111;box-shadow:none;font-weight:500;z-index:1}
+.photo-marker::after{display:none}
+.photo-marker:hover,.photo-marker[aria-pressed=true]{background:var(--annotation-accent);color:#111;outline:2px solid #111;outline-offset:3px}
+.photo-underline{position:absolute;display:block;height:5px;transform:rotate(-1deg);transform-origin:left center;background:var(--annotation-accent);pointer-events:none;box-shadow:none}
+.photo-underline[data-selected=true]{height:8px}
+.annotation-number{align-self:start;background:var(--annotation-accent);color:#111;padding:3px 2px;text-align:center}
+.annotation-word{text-decoration-color:var(--annotation-accent);text-decoration-thickness:4px;text-underline-offset:5px}
+.annotation-note[aria-pressed=true]{border-left-color:var(--annotation-accent);background:#f7f7f7}
+
+/* Only small numbers sit in the blank space beside the words. */
+.photo-dialog .photo-dismiss{padding-right:0}
+.photo-marker{right:auto;transform:translate(-50%,-50%);width:24px;height:22px;box-shadow:none}
+.photo-marker::after,.photo-underline{display:none}
+.annotation-word{text-decoration:none}
+
+/* Readable numbers beside the words. */
+.photo-marker{width:28px;height:28px;font-size:var(--font-body)}
+
+/* Fill the viewport without a white margin around the website. */
+main{inset:0;border:0}
+.header{left:0;right:0;top:0;border:0}
+dialog.start-screen[open]{inset:0;width:100vw;height:100dvh;border:0;margin:0}
+
+/* Two independent halves: a still photograph and a scrolling written record. */
+dialog.photo-dialog[open]{--photo-actions:76px;position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;display:block;margin:0;padding:0;border:0;overflow:hidden;background:#fff}
+.photo-dialog .photo-layout{width:100%;max-width:none;height:100%;min-height:0;margin:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) var(--photo-actions);gap:0;align-items:stretch}
+.photo-dialog .photo-dismiss{grid-column:1;grid-row:1;position:static;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;width:100%;max-width:none;max-height:none;padding:32px;margin:0;overflow:hidden;border-right:1px solid var(--line)}
+.photo-dialog .annotated-photo{max-width:100%;max-height:100%;margin:0}
+.photo-dialog .annotated-photo img{width:auto;height:auto;max-width:100%;max-height:calc(100dvh - var(--photo-actions) - 64px);object-fit:contain}
+.photo-dialog .photo-story{grid-column:2;grid-row:1;min-width:0;min-height:0;height:100%;width:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:40px clamp(24px,3.5vw,64px);outline:none}
+.photo-dialog .photo-story:focus,.photo-dialog .photo-story:focus-visible{outline:none;box-shadow:none}
+.photo-dialog .photo-actions{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-height:0;border-top:1px solid var(--line);background:#fff}
+.photo-dialog .photo-actions button{position:static;grid-column:auto;grid-row:auto;width:100%;height:100%;min-width:0;margin:0;padding:16px;display:flex;align-items:center;justify-content:center;border:0;border-radius:0;background:#fff;color:#111;font-size:var(--font-body);font-weight:400;line-height:1.5;text-align:center;cursor:pointer}
+.photo-dialog .photo-actions button+button{border-left:1px solid var(--line)}
+.photo-dialog .photo-actions button:hover{background:#111;color:#fff}
+.photo-dialog .photo-actions button:disabled{background:#f5f5f5;color:#777;cursor:default}
+.sentence-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
+.sentence-actions .primary{justify-content:center;padding:16px 10px}
+.sentence-actions .primary+button{border-left:0}
+@media(max-width:760px){
+ dialog.photo-dialog[open]{--photo-actions:64px;padding:0}
+ .photo-dialog .photo-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0}
+ .photo-dialog .photo-dismiss{padding:12px}
+ .photo-dialog .annotated-photo img{max-height:calc(100dvh - var(--photo-actions) - 24px)}
+ .photo-dialog .photo-story{padding:24px 16px}
+ .photo-dialog .story-meta{flex-wrap:wrap;gap:8px}
+ .photo-dialog .photo-reflection p,.photo-dialog .story-section p,.photo-dialog .annotation-word,.photo-dialog .photo-transcript p{font-size:var(--font-body);word-break:normal;overflow-wrap:anywhere}
+ .photo-dialog .annotation-note{grid-template-columns:24px minmax(0,1fr);column-gap:8px}
+}
+
+/* The decisions belong to the text half; the photo occupies the full left half. */
+.photo-dialog .photo-dismiss{grid-row:1/-1}
+.photo-dialog .annotated-photo img{max-height:calc(100dvh - 64px)}
+.photo-dialog .photo-actions{grid-column:2;grid-row:2}
+.photo-dialog .photo-reflection p{margin-bottom:20px;line-height:1.95}
+.photo-dialog .photo-reflection p:last-child{margin-bottom:0}
+@media(max-width:760px){.photo-dialog .annotated-photo img{max-height:calc(100dvh - 24px)}}
+
+/* Identical header/footer measurements before and after starting the walk. */
+:root{--header-inline:30px;--brand-size:var(--font-heading)}
+.header{padding:0 var(--header-inline);border-bottom:1px solid var(--line)}
+.experience{border-top:0;border-bottom:0}
+.walk-footer{border-top:1px solid var(--line)}
+.header .brand,.start-panel h1{font:500 var(--brand-size)/1.4 'MinSans',sans-serif;letter-spacing:-.04em;text-align:left;color:#111;white-space:nowrap}
+.start-panel{height:100%;min-height:0;gap:0}
+.start-panel h1{justify-content:flex-start;align-items:center;flex:0 0 var(--top);height:var(--top);min-height:var(--top);padding:0 var(--header-inline);margin:0;border-bottom:1px solid var(--line)}
+.start-actions{flex:0 0 var(--bottom);height:var(--bottom);min-height:0;margin-top:auto;border-top:1px solid var(--line)}
+.start-actions button{height:100%;min-height:0;padding:0 24px}
+@media(max-width:1100px){:root{--header-inline:22px;--brand-size:var(--font-body)}}
+@media(max-width:760px){
+ :root{--header-inline:18px}
+ .header{padding:16px var(--header-inline)}
+ .start-panel h1{align-items:flex-start;padding:16px var(--header-inline)}
+ .start-actions button{min-height:0;height:100%;padding:0 12px}
+}
+@media(max-height:560px) and (min-width:761px){:root{--brand-size:var(--font-body)}}
+
+/* Hand-drawn street settings panel and button states from artwork 156. */
+#streetSettingsDialog{
+ width:min(680px,calc(100vw - 32px));height:min(650px,calc(100dvh - 32px));max-height:calc(100dvh - 32px);
+ padding:0;border:0;border-radius:0;background:transparent url('assets/street-settings-panel-156.png') center/100% 100% no-repeat;
+ color:#111;box-shadow:none;overflow:auto;
+}
+#streetSettingsDialog[open]{display:flex;flex-direction:column}
+.settings-heading{flex:0 0 20%;padding:52px 38px 0;box-sizing:border-box}
+#streetSettingsTitle{margin:0;padding:0;border:0;font-size:31.2px;line-height:1.4;font-weight:650}
+#streetSettingsDialog .settings-description{font-size:15px;line-height:1.6;margin:0;word-break:keep-all}
+#streetSettingsForm{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-between;gap:18px;padding:26px 38px 30px}
+#streetSettingsForm fieldset{flex:none;min-width:0;margin:0;padding:0;border:0}
+#streetSettingsForm legend{font-size:14px;line-height:1.6;padding:0;margin:0 0 10px}
+.settings-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;border:0}
+.settings-options label{position:relative;cursor:pointer;min-width:0}
+.settings-options input{position:absolute;opacity:0;width:1px;height:1px}
+.settings-options span{
+ min-height:48px;height:100%;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:10px 6px;border:0;
+ background:transparent url('assets/street-settings-option-hover-156.png') center/100% 100% no-repeat;color:#111;
+ text-align:center;font-size:14px;line-height:1.5;word-break:keep-all;
+}
+#street-time span{font-size:13px}
+.settings-options input:checked+span{
+ background:transparent url('assets/street-settings-option-156.png') center/100% 100% no-repeat;color:#111;box-shadow:none;
+}
+.settings-options label:hover span{filter:brightness(.95)}
+.settings-options input:checked+span{font-weight:700}
+.settings-options input:focus-visible+span{outline:2px solid #785291;outline-offset:3px}
+#streetSettingsForm .settings-summary{border:0;padding:0;margin:0;font-size:13px;line-height:1.6;color:#40364b}
+.settings-actions{display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:none}
+#streetSettingsForm .settings-actions .primary{
+ width:100%;min-height:52px;padding:12px 8px;margin:0;border:0;border-radius:0;
+ background:transparent url('assets/street-settings-action-hover-156.png') center/100% 100% no-repeat;
+ color:#111;font-size:15px;font-weight:500;line-height:1.5;box-shadow:none;display:flex;align-items:center;justify-content:center;text-align:center;
+}
+#streetSettingsForm .settings-actions .primary:hover{filter:brightness(.95);color:#111}
+#streetSettingsForm .settings-actions .primary:focus-visible{outline:2px solid #785291;outline-offset:3px}
+@media(max-width:540px){
+ .settings-heading{padding:44px 24px 0}
+ #streetSettingsTitle{font-size:27.6px}
+ #streetSettingsDialog .settings-description{font-size:13px;margin:0}
+ #streetSettingsForm{padding:22px 24px 24px;gap:16px}
+ .settings-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .settings-options span{min-height:42px;font-size:13px;padding:8px 6px}
+ #streetSettingsForm .settings-actions .primary{min-height:46px;font-size:14px}
+}
+@media(max-height:600px){
+ #streetSettingsDialog{height:calc(100dvh - 20px);max-height:calc(100dvh - 20px)}
+ .settings-heading{padding-top:30px;padding-bottom:0;flex:0 0 20%}
+ #streetSettingsTitle{font-size:25.2px}
+ #streetSettingsDialog .settings-description{font-size:13px;margin:0}
+ #streetSettingsForm{gap:12px;padding-top:20px;padding-bottom:18px}
+ #streetSettingsForm legend{margin-bottom:6px}
+ .settings-options span{min-height:40px;padding:6px}
+}
+
+
+/* The supplied transparent artwork sits over the full-screen moving alley. */
+body.at-start .experience{inset:0;width:100%;height:100%}
+dialog.start-screen[open]{display:grid;place-items:center;padding:24px;background:#ffffffb8;overflow:hidden}
+.start-screen::backdrop{background:#ffffff10;backdrop-filter:none}
+.start-panel{width:min(820px,100%);height:auto;min-height:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;background:none;transform:translateY(-3dvh)}
+.start-panel h1{position:relative;display:block;flex:none;width:min(760px,42vw,calc((100dvh - 176px)*2.039));max-width:100%;height:auto;min-height:0;aspect-ratio:2235/1096;overflow:hidden;padding:0;margin:0;border:0;background:none;outline:none}
+/* Crop only transparent padding in CSS; the original PNG is kept unchanged. */
+.start-panel .start-title-artwork{position:absolute;left:-24.874487%;top:-113.134328%;width:158.092758%;height:322.388060%;max-width:none;max-height:none;display:block}
+.start-actions{display:flex;align-items:center;justify-content:center;gap:44px;flex:none;width:auto;height:auto;min-height:0;margin:0;padding:0;border:0;background:none}
+.start-actions button{flex:none;width:164px;min-width:0;height:56px;min-height:0;padding:12px 16px;border:2px solid #111;border-radius:0;color:#111;font-size:var(--font-body);font-weight:500;line-height:1.3;box-shadow:none;white-space:nowrap}
+.start-actions button:first-child{border-left:2px solid #111}
+.start-actions .start-primary{background:#b0d9cf;color:#111}
+.start-actions .start-secondary{background:#cce9f2;color:#111}
+.start-actions .start-primary:hover,.start-actions .start-primary:focus-visible{background:#94c9bc;color:#111}
+.start-actions .start-secondary:hover,.start-actions .start-secondary:focus-visible{background:#afd8e7;color:#111}
+@media(max-width:760px){
+ .start-panel{gap:32px}
+ .start-panel h1{width:min(86vw,600px,calc((100dvh - 160px)*2.039));padding:0}
+ .start-actions{gap:24px}
+ .start-actions button{flex:none;width:148px;height:52px;padding:12px;border:2px solid #111;font-size:var(--font-body)}
+}
+@media(max-width:380px){.start-actions{gap:16px}.start-actions button{width:136px}}
+@media(max-height:500px){
+ dialog.start-screen[open]{padding:16px}
+ .start-panel{gap:24px;transform:none}
+ .start-panel h1{width:min(70vw,600px,calc((100dvh - 120px)*2.039));padding:0}
+ .start-actions button{height:48px;font-size:var(--font-body)}
+}
+
+/* Soft pigment and fine grain stay at the edges of the title screen. */
+dialog.start-screen[open]{isolation:isolate}
+dialog.start-screen[open]::before{
+ content:'';position:absolute;inset:0;z-index:0;pointer-events:none;
+ background:
+  radial-gradient(ellipse 38% 52% at -5% 5%,#b293f2b3 0%,#bc9df05c 35%,#bc9df000 78%),
+  radial-gradient(ellipse 48% 28% at 65% -9%,#f29bc88f 0%,#f4aed238 40%,#f4aed200 80%),
+  radial-gradient(ellipse 30% 58% at 106% 35%,#8ad4f3b3 0%,#9bdaf35c 32%,#9bdaf300 78%),
+  radial-gradient(ellipse 44% 40% at 0% 105%,#f6a1cbb3 0%,#f2b4d752 36%,#f2b4d700 80%),
+  radial-gradient(ellipse 42% 36% at 100% 106%,#ba9ff3a6 0%,#b5b9f74d 38%,#b5b9f700 82%),
+  radial-gradient(ellipse 32% 22% at 48% 110%,#9bdcf075 0%,#bce8f02e 38%,#bce8f000 85%);
+ -webkit-mask-image:url('assets/start-grain.svg');mask-image:url('assets/start-grain.svg');
+ -webkit-mask-size:180px 180px;mask-size:180px 180px;
+ -webkit-mask-repeat:repeat;mask-repeat:repeat;
+}
+.start-panel{position:relative;z-index:1}
+
+/* Two individually cropped paper boxes from the supplied artwork. */
+#startButton{--button-art:url('assets/button-start-137.png')}
+#projectButton{--button-art:url('assets/button-project-137.png')}
+.start-actions button.start-primary,.start-actions button.start-secondary,
+.start-actions button.start-primary:hover,.start-actions button.start-secondary:hover,
+.start-actions button.start-primary:focus-visible,.start-actions button.start-secondary:focus-visible{
+ border:0;background-color:transparent;background-image:var(--button-art);
+ background-position:center;background-size:100% 100%;background-repeat:no-repeat;color:#111;box-shadow:none;
+}
+.start-actions button.start-primary:hover,.start-actions button.start-secondary:hover{filter:brightness(.96)}
+
+/* Horizontal title artwork in the playable screen's header. */
+.header .brand{position:relative;flex:0 0 auto;width:308px;max-width:100%;height:auto;aspect-ratio:3491/562;overflow:hidden;line-height:0}
+.header .header-title-artwork{position:absolute;left:0;top:-142.8826%;width:100.487%;height:441.2811%;max-width:none;max-height:none;display:block}
+@media(max-width:1100px){.header .brand{width:242px}}
+@media(max-width:760px){.header .brand{width:220px}}
+
+/* The alley fills the screen; header/footer controls float without panels. */
+.experience{inset:0;width:100%;height:100%;border:0}
+.header,.walk-footer{background:transparent;border:0;box-shadow:none;backdrop-filter:none}
+.header{pointer-events:none}
+.header-tools,.header .scene-actions,.header .book-button{pointer-events:auto}
+.header .book-button{border-left:0}
+.header-tools,.walk-footer{ text-shadow:0 1px 3px #fff,0 0 8px #ffffffb3 }
+.scene-top{top:calc(var(--top) + 20px)}
+.perspective-button{top:calc(var(--top) + 72px)}
+.compass{top:calc(var(--top) + 23px)}
+.route-map{top:calc(var(--top) + 92px)}
+.scene-bottom{bottom:calc(var(--bottom) + 22px)}
+.mobile-controls{bottom:calc(var(--bottom) + 80px)}
+@media(max-width:760px){
+ .scene-top{top:calc(var(--top) + 16px)}
+ .perspective-button{top:calc(var(--top) + 65px)}
+ .route-map{top:calc(var(--top) + 16px)}
+ .scene-bottom{bottom:calc(var(--bottom) + 16px)}
+ .mobile-controls{bottom:calc(var(--bottom) + 78px)}
+}
+
+/* Keep the title artwork on the start screen only. */
+.header .brand{display:none}
+.header{justify-content:flex-end}
+@media(max-width:760px){.header-tools{grid-column:1/-1}}
+
+/* Remove the compass, walking status/distance, and location label. */
+.experience .compass,.experience .walk-status,.experience .location{display:none}
+.experience .scene-bottom{justify-content:flex-end}
+
+/* Align the perspective entry with street settings in the top control row. */
+.header{justify-content:space-between}
+.header .perspective-button{position:static;top:auto;left:auto;max-width:100%;pointer-events:auto;line-height:1.4}
+@media(max-width:760px){
+ .header{grid-template-columns:minmax(0,1fr) auto auto;align-items:center}
+ .header .header-tools,.header .scene-actions{display:contents}
+ .header .perspective-button{grid-column:1;grid-row:1;justify-self:start;padding:8px 10px}
+ .header .header-navigation{grid-column:2/-1;grid-row:1;justify-self:end;display:flex;justify-content:flex-end;gap:10px}
+ .header #soundButton{grid-column:2;grid-row:2;justify-self:end}
+ .header #openBook{grid-column:3;grid-row:2;justify-self:end}
+}
+
+/* Hand-drawn arrow artwork, with the original hold-to-move buttons underneath. */
+.experience .mobile-controls{gap:5px}
+.experience .mobile-controls div{gap:5px}
+.experience .mobile-controls button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:0;background:none;backdrop-filter:none;box-shadow:none;line-height:0;touch-action:none}
+.experience .mobile-controls button img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-select:none}
+.experience .mobile-controls button:hover,.experience .mobile-controls button.pressed{background:none;filter:brightness(.9);transform:translateY(1px)}
+@media(max-width:760px){.experience .mobile-controls button{width:40px;height:40px}}
+
+/* The illustrated paper, path, and moving location dot come from the user's art. */
+.experience .route-map{width:128px;min-height:154px;padding:24px 18px 16px;border:0;border-radius:0;background:transparent url('assets/map-paper-143.png') center/100% 100% no-repeat;box-shadow:none;backdrop-filter:none}
+.experience .route-map svg{width:88px;height:83px;display:block;margin:0 auto}
+.experience .route-map small{display:block;margin-top:12px;font-size:var(--font-small);line-height:1.4;letter-spacing:0;color:#111;text-align:center;white-space:nowrap}
+@media(max-width:760px){
+ .experience .route-map{width:100px;min-height:122px;padding:17px 12px 13px}
+ .experience .route-map svg{width:64px;height:60px}
+ .experience .route-map small{margin-top:10px}
+}
+
+/* The photographer's two hand-drawn UI paper boxes. */
+.header .perspective-button{display:flex;align-items:center;justify-content:center;width:208px;height:54px;padding:10px 16px;border:0;border-radius:0;background:transparent url('assets/button-perspective-144.png') center/100% 100% no-repeat;color:#111;text-shadow:none;white-space:nowrap}
+.header .perspective-button:hover{background-color:transparent;color:#111;filter:brightness(.95)}
+.experience .help-button{display:flex;align-items:center;justify-content:center;gap:7px;width:106px;height:66px;padding:12px;border:0;border-radius:0;background:transparent url('assets/button-help-144.png') center/100% 100% no-repeat;color:#111;text-shadow:none}
+.experience .help-button span{margin-left:0}
+.experience .help-button:hover{filter:brightness(.95)}
+.experience .mobile-controls{bottom:calc(var(--bottom) + 104px)}
+@media(max-width:760px){
+ .header .perspective-button{width:192px;height:50px;padding:8px 12px;font-size:var(--font-small)}
+ .experience .help-button{width:98px;height:60px}
+ .experience .mobile-controls{bottom:calc(var(--bottom) + 96px)}
+}
+
+/* Updated paper and route are one original illustration; the location dot stays live. */
+.experience .route-map{position:absolute;width:128px;height:auto;min-height:0;aspect-ratio:303/362;padding:0;background-image:url('assets/map-panel-146.png')}
+.experience .route-map svg{position:absolute;left:17.1464%;top:12.4530%;width:65.5461%;height:51.4144%;margin:0}
+.experience .route-map small{position:absolute;left:0;bottom:11%;width:100%;margin:0;text-align:center}
+@media(max-width:760px){.experience .route-map{width:100px;min-height:0;padding:0}}
+
+/* Compact paper backgrounds follow the label rather than a fixed box size. */
+.header .perspective-button{width:max-content;height:auto;min-width:0;min-height:0;padding:9px 12px;background-image:url('assets/button-perspective-158.png');font-size:var(--font-small);line-height:1.4}
+.experience .help-button{width:max-content;height:auto;min-width:0;min-height:0;padding:9px 11px;gap:6px;background-image:url('assets/button-help-138.png');font-size:var(--font-small);line-height:1.4}
+.experience .help-button span{font-size:inherit}
+@media(max-width:420px){.header .perspective-button{white-space:normal;word-break:keep-all}}
+
+/* A slight size increase for the two compact paper controls. */
+.header .perspective-button,.experience .help-button{scale:1.1}
+.header .perspective-button{transform-origin:left center}
+.experience .help-button{transform-origin:right center}
+
+/* Match the three street controls to the small lilac paper illustration. */
+.header #weatherButton,.header #returnButton,.header #soundButton,.header #openBook{
+ display:flex;align-items:center;justify-content:center;gap:6px;
+ width:max-content;height:auto;min-width:0;min-height:0;padding:9px 11px;
+ border:0;border-radius:0;background:transparent url('assets/button-help-138.png') center/100% 100% no-repeat;
+ color:#111;font-size:var(--font-small);font-weight:400;line-height:1.4;text-shadow:none;white-space:nowrap;
+ scale:1.1;transform-origin:center;backdrop-filter:none;box-shadow:none;
+}
+.header #soundButton span{display:inline;font-size:inherit;line-height:inherit}
+.header #soundButton .sound-icon{position:relative;display:inline-block;width:1em;line-height:1;text-align:center}
+.header #soundButton[aria-pressed="false"] .sound-icon::after{
+ content:'';position:absolute;left:-2px;top:50%;width:calc(100% + 4px);height:0.75px;
+ background:currentColor;transform:rotate(-45deg);transform-origin:center;
+}
+.header #weatherButton:hover,.header #returnButton:hover,.header #soundButton:hover,.header #openBook:hover{filter:brightness(.95);text-decoration:none}
+.header .header-tools,.header .scene-actions{align-items:center}
+
+/* Sentence 01 uses the same pink paper for the street and its numbered notes. */
+#photoDialog[data-paper-style="pink"] .photo-marker,
+#photoDialog[data-paper-style="pink"] .annotation-number{
+ width:28px;height:28px;aspect-ratio:1;display:grid;place-items:center;padding:0;border:0;
+ background:transparent url('assets/sentence-01-marker-139.png') center/100% 100% no-repeat;color:#111;
+}
+#photoDialog[data-paper-style="pink"] .photo-marker:hover,
+#photoDialog[data-paper-style="pink"] .photo-marker[aria-pressed="true"]{filter:brightness(.95)}
+
+/* Sentence 02 uses the original green paper, reshaped into square number markers. */
+#photoDialog[data-paper-style="green"] .photo-marker,
+#photoDialog[data-paper-style="green"] .annotation-number{
+ width:28px;height:28px;aspect-ratio:1;display:grid;place-items:center;padding:0;border:0;
+ background:transparent url('assets/sentence-02-marker-152.png') center/100% 100% no-repeat;color:#111;
+}
+#photoDialog[data-paper-style="green"] .photo-marker:hover,
+#photoDialog[data-paper-style="green"] .photo-marker[aria-pressed="true"]{filter:brightness(.95)}
+
+/* Sentence 03 keeps the hand-drawn yellow paper in both sets of numbered notes. */
+#photoDialog[data-paper-style="yellow"] .photo-marker,
+#photoDialog[data-paper-style="yellow"] .annotation-number{
+ width:28px;height:28px;aspect-ratio:1;display:grid;place-items:center;padding:0;border:0;
+ background:transparent url('assets/sentence-03-marker-155.png') center/100% 100% no-repeat;color:#111;
+}
+#photoDialog[data-paper-style="yellow"] .photo-marker:hover,
+#photoDialog[data-paper-style="yellow"] .photo-marker[aria-pressed="true"]{filter:brightness(.95)}
+
+/* Sentence 04 uses the original lavender paper as square number markers. */
+#photoDialog[data-paper-style="lavender"] .photo-marker,
+#photoDialog[data-paper-style="lavender"] .annotation-number{
+ width:28px;height:28px;aspect-ratio:1;display:grid;place-items:center;padding:0;border:0;
+ background:transparent url('assets/sentence-04-marker-159.png') center/100% 100% no-repeat;color:#111;
+}
+#photoDialog[data-paper-style="lavender"] .photo-marker:hover,
+#photoDialog[data-paper-style="lavender"] .photo-marker[aria-pressed="true"]{filter:brightness(.95)}
+
+/* Keep recovery information readable if a browser cannot initialize WebGL. */
+.experience .error:not([hidden]){inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,calc(100% - 40px));padding:24px;border:1px solid #111;background:#fff;color:#111;font-size:var(--font-body);line-height:1.8;text-align:center;z-index:2}
+
+/* A 50% wash of sentence 01's paper color, behind the photo and written record. */
+#photoDialog[data-paper-style="pink"][open]{background:linear-gradient(rgba(255,217,240,.5),rgba(255,217,240,.5)),#fff}
+#photoDialog[data-paper-style="pink"] .photo-actions,
+#photoDialog[data-paper-style="pink"] .photo-actions button,
+#photoDialog[data-paper-style="pink"] .annotation-note{background-color:transparent}
+#photoDialog[data-paper-style="pink"] .photo-actions button:hover{background:#111;color:#fff}
+#photoDialog[data-paper-style="pink"] .photo-actions button:disabled{background:#ffffff40;color:#777}
+#photoDialog[data-paper-style="pink"] .annotation-note[aria-pressed="true"]{background:rgba(255,217,240,.5)}
+
+/* A 50% wash of sentence 02's original green paper across the reading view. */
+#photoDialog[data-paper-style="green"][open]{background:linear-gradient(rgba(185,245,191,.5),rgba(185,245,191,.5)),#fff}
+#photoDialog[data-paper-style="green"] .photo-actions,
+#photoDialog[data-paper-style="green"] .photo-actions button,
+#photoDialog[data-paper-style="green"] .annotation-note{background-color:transparent}
+#photoDialog[data-paper-style="green"] .photo-actions button:hover{background:#111;color:#fff}
+#photoDialog[data-paper-style="green"] .photo-actions button:disabled{background:#ffffff40;color:#777}
+#photoDialog[data-paper-style="green"] .annotation-note[aria-pressed="true"]{background:rgba(185,245,191,.5)}
+
+/* A 50% wash of sentence 03's original yellow paper across the reading view. */
+#photoDialog[data-paper-style="yellow"][open]{background:linear-gradient(rgba(249,241,200,.5),rgba(249,241,200,.5)),#fff}
+#photoDialog[data-paper-style="yellow"] .photo-actions,
+#photoDialog[data-paper-style="yellow"] .photo-actions button,
+#photoDialog[data-paper-style="yellow"] .annotation-note{background-color:transparent}
+#photoDialog[data-paper-style="yellow"] .photo-actions button:hover{background:#111;color:#fff}
+#photoDialog[data-paper-style="yellow"] .photo-actions button:disabled{background:#ffffff40;color:#777}
+#photoDialog[data-paper-style="yellow"] .annotation-note[aria-pressed="true"]{background:rgba(249,241,200,.5)}
+
+/* A 50% wash of sentence 04's original lavender paper across the reading view. */
+#photoDialog[data-paper-style="lavender"][open]{background:linear-gradient(rgba(213,210,255,.5),rgba(213,210,255,.5)),#fff}
+#photoDialog[data-paper-style="lavender"] .photo-actions,
+#photoDialog[data-paper-style="lavender"] .photo-actions button,
+#photoDialog[data-paper-style="lavender"] .annotation-note{background-color:transparent}
+#photoDialog[data-paper-style="lavender"] .photo-actions button:hover{background:#111;color:#fff}
+#photoDialog[data-paper-style="lavender"] .photo-actions button:disabled{background:#ffffff40;color:#777}
+#photoDialog[data-paper-style="lavender"] .annotation-note[aria-pressed="true"]{background:rgba(213,210,255,.5)}
+
+/* Sentence 06 has a text reading view, using the same original pink artwork. */
+#sentenceDialog[data-paper-style="pink"][open]{background:linear-gradient(rgba(255,217,240,.5),rgba(255,217,240,.5)),#fff}
+#sentenceDialog[data-paper-style="pink"] #paperPreview{
+ background:transparent url('assets/sentence-01-paper-139.png') center/100% 100% no-repeat!important;
+ border:0!important;padding:30px 18px;
+}
+#sentenceDialog[data-paper-style="pink"] .paper-pin{display:none}
+#sentenceDialog[data-paper-style="pink"] #sentenceText{white-space:normal}
+.sentence-marked-line{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0}
+#sentenceDialog[data-paper-style="pink"] .annotation-number{
+ flex:none;width:28px;height:28px;display:grid;place-items:center;padding:0;border:0;
+ background:transparent url('assets/sentence-01-marker-139.png') center/100% 100% no-repeat;
+ color:#111;font-size:15px;line-height:1;cursor:pointer;
+}
+.sentence-marked-line[data-selected="true"] .sentence-line-copy{background:#ffffff80;font-weight:700}
+#sentenceDialog[data-paper-style="pink"] .sentence-actions button{background-color:transparent}
+#sentenceDialog[data-paper-style="pink"] .sentence-actions button:hover{background:#111;color:#fff}
+#sentenceDialog[data-paper-style="pink"] .sentence-actions button:disabled{background:#ffffff40;color:#777}
+
+/* Sentence 07 has a text reading view, using the same original blue artwork. */
+#sentenceDialog[data-paper-style="blue"][open]{background:linear-gradient(rgba(200,218,255,.5),rgba(200,218,255,.5)),#fff}
+#sentenceDialog[data-paper-style="blue"] #paperPreview{
+ background:transparent url('assets/sentence-07-paper-160.png') center/100% 100% no-repeat!important;
+ border:0!important;padding:30px 18px;
+}
+#sentenceDialog[data-paper-style="blue"] .paper-pin{display:none}
+#sentenceDialog[data-paper-style="blue"] #sentenceText{white-space:normal}
+#sentenceDialog[data-paper-style="blue"] .annotation-number{
+ flex:none;width:28px;height:28px;display:grid;place-items:center;padding:0;border:0;
+ background:transparent url('assets/sentence-07-marker-160.png') center/100% 100% no-repeat;
+ color:#111;font-size:15px;line-height:1;cursor:pointer;
+}
+#sentenceDialog[data-paper-style="blue"] .sentence-actions button{background-color:transparent}
+#sentenceDialog[data-paper-style="blue"] .sentence-actions button:hover{background:#111;color:#fff}
+#sentenceDialog[data-paper-style="blue"] .sentence-actions button:disabled{background:#ffffff40;color:#777}
+
+
+/* Sentence 08 has a text reading view, using the same original peach artwork. */
+#sentenceDialog[data-paper-style="peach"][open]{background:linear-gradient(rgba(255,221,190,.5),rgba(255,221,190,.5)),#fff}
+#sentenceDialog[data-paper-style="peach"] #paperPreview{
+ background:transparent url('assets/sentence-08-paper-161.png') center/100% 100% no-repeat!important;
+ border:0!important;padding:30px 18px;
+}
+#sentenceDialog[data-paper-style="peach"] .paper-pin{display:none}
+#sentenceDialog[data-paper-style="peach"] #sentenceText{white-space:normal}
+#sentenceDialog[data-paper-style="peach"] .annotation-number{
+ flex:none;width:28px;height:28px;display:grid;place-items:center;padding:0;border:0;
+ background:transparent url('assets/sentence-08-marker-161.png') center/100% 100% no-repeat;
+ color:#111;font-size:15px;line-height:1;cursor:pointer;
+}
+#sentenceDialog[data-paper-style="peach"] .sentence-actions button{background-color:transparent}
+#sentenceDialog[data-paper-style="peach"] .sentence-actions button:hover{background:#111;color:#fff}
+#sentenceDialog[data-paper-style="peach"] .sentence-actions button:disabled{background:#ffffff40;color:#777}
+
+
+/* Original hand-drawn dialogue artwork, fixed at the bottom of the play screen. */
+.grandpa-dialogue{
+ position:fixed;z-index:30;left:50%;bottom:max(8dvh,env(safe-area-inset-bottom));
+ width:min(max(35vw,480px),calc(100vw - 24px));aspect-ratio:1838/388;
+ display:block;transform:translateX(-50%);padding:0;border:0;border-radius:0;
+ background:transparent url('assets/grandpa-dialogue-153.png') center/100% 100% no-repeat;
+ color:#302732;font-family:MinSans,sans-serif;text-align:left;cursor:pointer;
+ box-shadow:none;opacity:1;animation:none;transition:none;appearance:none;
+}
+.grandpa-dialogue[hidden]{display:none}
+.grandpa-dialogue-text{
+ position:absolute;inset:12% 4% 12% 24%;display:flex;align-items:center;
+ font-size:clamp(13px,1.05vw,21px);font-weight:500;line-height:1.5;word-break:keep-all;
+}
+.grandpa-dialogue:focus-visible{outline:2px solid #785291;outline-offset:5px}
+@media(max-width:600px){
+ .grandpa-dialogue{width:calc(100vw - 24px);bottom:max(74px,env(safe-area-inset-bottom))}
+ .grandpa-dialogue-text{inset:9% 4% 9% 24%;font-size:clamp(12px,3.4vw,16px);line-height:1.5}
+}
+
+/* The third sentence's character uses the supplied complete dialogue artwork. */
+.grandpa-dialogue[data-character="2"]{background-image:url('assets/character-03-dialogue-163.png')}
+.grandpa-dialogue[data-character="3"]{
+ background-image:url('assets/character-04-dialogue-190.png');
+ background-size:100% 100%;background-position:center;background-repeat:no-repeat;
+}
+
+/* The second sentence's character uses the supplied complete dialogue artwork. */
+/* The collection uses the same paper frame as street settings. */
+#bookDialog{
+ width:min(680px,calc(100vw - 32px));height:min(650px,calc(100dvh - 32px));max-height:calc(100dvh - 32px);
+ padding:0;border:0;border-radius:0;background:transparent url('assets/street-settings-panel-156.png') center/100% 100% no-repeat;
+ color:#111;box-shadow:none;overflow:hidden;
+}
+#bookDialog[open]{display:flex;flex-direction:column}
+#bookDialog h2{flex:0 0 20%;display:flex;align-items:baseline;justify-content:flex-start;align-content:flex-end;flex-wrap:wrap;margin:0;padding:0 38px 20px 48px;border:0;font-size:31.2px}
+#bookDialog h2 span{align-self:baseline}
+#streetSettingsDialog .settings-heading{display:flex;align-items:flex-end;flex:0 0 20%;padding:0 38px 20px 48px}
+#streetSettingsDialog #streetSettingsTitle{line-height:1.3}
+#streetSettingsDialog .settings-description,#streetSettingsForm legend,#streetSettingsForm .settings-summary{padding-left:10px;text-align:left}
+#bookDialog #bookList{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:26px 38px 20px}
+#bookDialog #exportButton{flex:none;margin:0 38px 30px}
+@media(max-width:600px){
+ #bookDialog h2{padding-right:24px;padding-left:34px}
+ #streetSettingsDialog .settings-heading{padding-right:24px;padding-left:34px}
+ #bookDialog #bookList{margin-right:24px;margin-left:24px}
+ #bookDialog #exportButton{margin-right:24px;margin-left:24px}
+}
+
+/* Keep the artwork frame fixed while long project text scrolls inside it. */
+#projectDialog{
+ --project-height:min(779.4px,calc(90dvh - 43.2px));
+ width:min(640px,calc(100% - 32px));height:var(--project-height);
+ max-height:calc(100dvh - 48px);padding:0 clamp(26px,5vw,48px) 40px;
+ border:0;border-radius:0;background:transparent url('assets/project-panel-173.png') center/100% 100% no-repeat;
+ overflow:hidden;box-sizing:border-box;
+}
+#projectDialog[open]{display:flex;flex-direction:column;gap:24px}
+#projectDialog .project-copy{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-top:20px;padding-right:6px}
+#projectDialog #projectTitle{flex:none;display:flex;align-items:flex-end;height:calc(var(--project-height) * .14);margin:0;padding:0 0 18px;box-sizing:border-box;border:0;font-size:31.2px}
+@media(max-width:540px){#projectDialog #projectTitle{font-size:27.6px}}
+@media(max-height:600px){#projectDialog #projectTitle{font-size:25.2px}}
+#projectDialog .project-copy p:first-child{margin-top:0}
+#projectDialog .project-close{
+ flex:none;align-self:center;width:164px;height:56px;padding:12px 16px;
+ border:0;border-radius:0;background:transparent url('assets/project-close-default-172.png') center/100% 100% no-repeat;
+ color:#111;font-size:var(--font-body);line-height:1.3;box-shadow:none;
+}
+#projectDialog .project-close:hover{filter:brightness(.95)}
+.grandpa-dialogue[data-character="1"]{background-image:url('assets/character-02-dialogue-166.png')}
+.grandpa-dialogue[data-character="1"] .grandpa-dialogue-text{font-size:clamp(12px,.9vw,18px);line-height:1.5}
+@media(max-width:600px){
+ .grandpa-dialogue[data-character="1"]{min-height:112px}
+ .grandpa-dialogue[data-character="1"] .grandpa-dialogue-text{font-size:12px;line-height:1.45}
+}
+
+/* Use Min Sans Medium consistently across every interface state. */
+.photo-dialog .photo-story-title{font-size:24px;line-height:1.6;letter-spacing:-.035em;margin:0 0 28px;padding:0 0 24px;border-bottom:1px solid #111;word-break:keep-all}
+.sentence-personal-record>p{font-size:var(--font-body);line-height:1.85;margin:0 0 16px;word-break:keep-all}
+.sentence-personal-record[hidden]{display:none}
+html,body,body *,body *::before,body *::after{font-family:'MinSans',sans-serif!important;font-weight:500!important}
+
+.grandpa-dialogue[data-character="4"]{
+ background-image:url('assets/character-05-dialogue-192.png');
+ background-size:100% 100%;background-position:center;background-repeat:no-repeat;
+}
+
+/* The text fitter may shrink below the preferred font size on small frames. */
+.grandpa-dialogue-text{overflow:hidden;overflow-wrap:anywhere;min-width:0;min-height:0}
+
+.grandpa-dialogue[data-character="5"]{
+ background-image:url('assets/character-06-dialogue-193.png');
+ background-size:100% 100%;background-position:center;background-repeat:no-repeat;
+}
+
+.grandpa-dialogue[data-character="6"]{
+ background-image:url('assets/character-07-dialogue-195.png');
+ background-size:100% 100%;background-position:center;background-repeat:no-repeat;
+}
+
+/* Illustrated walking guide with the same layout as the project description. */
+#helpDialog{
+ --help-height:min(779.4px,calc(90dvh - 43.2px));
+ width:min(640px,calc(100% - 32px));height:var(--help-height);
+ max-height:calc(100dvh - 48px);padding:0 clamp(26px,5vw,48px) 40px;
+ border:0;border-radius:0;background:transparent url('assets/help-panel-196.png') center/100% 100% no-repeat;
+ overflow:hidden;box-sizing:border-box;
+}
+#helpDialog[open]{display:flex;flex-direction:column;gap:24px}
+#helpDialog .help-copy{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-top:20px;padding-right:6px}
+#helpDialog #helpTitle{flex:none;display:flex;align-items:flex-end;height:calc(var(--help-height) * .18);margin:0;padding:0 0 18px;box-sizing:border-box;border:0;font-size:31.2px}
+@media(max-width:540px){#helpDialog #helpTitle{font-size:27.6px}}
+@media(max-height:600px){#helpDialog #helpTitle{font-size:25.2px}}
+#helpDialog .help-copy p:first-child{margin-top:0}
+#helpDialog .help-close{
+ flex:none;align-self:center;width:164px;height:56px;padding:12px 16px;
+ border:0;border-radius:0;background:transparent url('assets/help-close-default-196.png') center/100% 100% no-repeat;
+ color:#111;font-size:var(--font-body);line-height:1.3;box-shadow:none;
+}
+#helpDialog .help-close:hover{filter:brightness(.95)}
+
+/* Fixed illustrated white track with a black handle moving inside it. */
+*::-webkit-scrollbar{width:14px;height:14px}
+*::-webkit-scrollbar-track{background:transparent url('assets/scrollbar-track-197.png') center/100% 100% no-repeat}
+*::-webkit-scrollbar-thumb{
+ background:transparent url('assets/scrollbar-handle-197.png') center/100% 100% no-repeat;
+ background-origin:padding-box;background-clip:padding-box;
+ border:3px solid transparent;border-radius:0;min-height:36px;box-shadow:none;
+}
+*::-webkit-scrollbar-button{display:none;width:0;height:0}
+*::-webkit-scrollbar-corner{background:transparent}
+@supports not selector(::-webkit-scrollbar){
+ *{scrollbar-color:#111 #fff;scrollbar-width:thin}
+}
+
+/* All header groups share one gap, with button sizes included in layout. */
+.header{--control-gap:24px}
+.header .header-tools,.header .scene-actions,.header .header-navigation{gap:var(--control-gap)}
+.header #weatherButton,.header #returnButton,.header #soundButton,.header #openBook{
+ scale:1;padding:9.9px 12.1px;font-size:calc(var(--font-small) * 1.1);gap:6.6px;
+}
+.header #openBook svg{width:19.8px;height:19.8px}
+@media(max-width:1100px){.header{--control-gap:16px}}
+@media(max-width:760px){.header{--control-gap:12px}}
+
+/* Keep both rows of controls at the same visible spacing on smaller windows. */
+@media(max-width:760px){
+ .header{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto;align-items:start;align-content:start}
+ .header .header-tools{
+  display:grid;grid-column:2;grid-row:1;grid-template-columns:auto auto;
+  gap:12px;justify-self:end;justify-content:end;align-items:center;
+ }
+ .header .scene-actions{display:contents}
+ .header .header-navigation{grid-column:1/-1;grid-row:1;gap:12px;justify-self:end;justify-content:flex-end}
+ .header #soundButton{grid-column:1;grid-row:2;justify-self:end}
+ .header #openBook{grid-column:2;grid-row:2;justify-self:end}
+ .header #weatherButton,.header #returnButton,.header #soundButton,.header #openBook{
+  scale:1;padding:9.9px 12.1px;font-size:calc(var(--font-small) * 1.1);gap:6.6px;
+ }
+ .header #openBook svg{width:16.5px;height:16.5px}
+}
+
+/* Supplied paper artwork for downloading the sentence receipt. */
+#bookDialog #exportButton{
+ width:auto;align-self:stretch;min-height:56px;aspect-ratio:970/144;
+ display:flex;align-items:center;justify-content:center;padding:12px 20px;
+ border:0;border-radius:0;background:transparent url('assets/receipt-download-198.png') center/100% 100% no-repeat;
+ color:#111;text-align:center;box-shadow:none;
+}
+#bookDialog #exportButton:hover{background-color:transparent;color:#111;filter:brightness(.97)}
+#bookDialog #exportButton:disabled{background-color:transparent;color:#777;filter:none;opacity:1}
+
+/* Collected entries show only their sentences; use the shared illustrated scrollbar. */
+#bookDialog #bookList{scrollbar-gutter:stable;padding-right:6px}
+#bookDialog .book-entry p{margin-top:0}
+
+/* Half-size receipt button and the original title divider between entries. */
+#bookDialog #exportButton{
+ width:calc(50% - 38px);align-self:center;min-height:28px;
+ margin:0 0 30px;padding:6px 10px;font-size:clamp(10px,2.2vw,14px);line-height:1.3;
+}
+#bookDialog .book-entry{border-bottom:0;position:relative;padding-bottom:30px}
+#bookDialog .book-entry::after{
+ content:'';display:block;height:5px;margin-top:30px;
+ background:transparent url('assets/book-divider-156.png') center/100% 100% no-repeat;
+}
+@media(max-width:600px){#bookDialog #exportButton{width:calc(50% - 24px)}}
+
+.walk-footer .progress #count,.walk-footer .progress #totalCount,.walk-footer .progress b i{font-size:inherit}
+
+/* Every reading view follows its own paper hue, including blue and peach photos. */
+#photoDialog[data-paper-style][open],#sentenceDialog[data-paper-style][open]{
+ background:linear-gradient(var(--sentence-paper-wash),var(--sentence-paper-wash)),#fff;
+}
+#photoDialog[data-paper-style] .photo-actions,
+#photoDialog[data-paper-style] .photo-actions button{background-color:transparent}
+#photoDialog[data-paper-style] .photo-actions button:hover{background:#111;color:#fff}
+#photoDialog[data-paper-style] .photo-actions button:disabled{background:#ffffff40;color:#777}
+
+/* Three-category archive uses the supplied paper and the reading-dialog type scale. */
+#perspectiveDialog{
+ --perspective-height:min(779.4px,calc(90dvh - 43.2px));
+ width:min(640px,calc(100% - 32px));height:var(--perspective-height);
+ max-height:calc(100dvh - 48px);padding:0 clamp(26px,5vw,48px) 40px;
+ border:0;border-radius:0;background:transparent url('assets/perspective-panel-199.png') center/100% 100% no-repeat;
+ overflow:hidden;box-sizing:border-box;color:#111;
+}
+#perspectiveDialog[open]{display:flex;flex-direction:column;gap:24px}
+#perspectiveDialog #perspectiveTitle{
+ flex:none;display:flex;align-items:flex-end;height:calc(var(--perspective-height) * .18);
+ margin:0;padding:0 0 18px;border:0;font-size:31.2px;line-height:1.3;
+}
+#perspectiveDialog .perspective-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:20px 6px 0 0;scrollbar-gutter:stable}
+#perspectiveDialog .story-label{font-size:var(--font-body);line-height:2;margin:0 0 12px}
+#perspectiveDialog .perspective-preface,#perspectiveDialog .perspective-intro{font-size:var(--font-body);line-height:2;margin:0 0 24px}
+#perspectiveDialog .perspective-intro{margin-top:24px}
+#perspectiveDialog .perspective-tabs{border:0;gap:8px}
+#perspectiveDialog .perspective-tab{
+ padding:12px 8px;border:0;background:transparent url('assets/street-settings-option-hover-156.png') center/100% 100% no-repeat;
+ color:#111;font-size:var(--font-body);line-height:1.5;gap:8px;
+}
+#perspectiveDialog .perspective-tab[aria-pressed=true]{background-image:url('assets/street-settings-option-156.png')}
+#perspectiveDialog .perspective-tab:hover{filter:brightness(.95)}
+#perspectiveDialog .perspective-tab small{font-size:var(--font-small)}
+#perspectiveDialog .perspective-list{gap:24px}
+#perspectiveDialog .perspective-entry{border:0;background:transparent;padding-top:16px;position:relative}
+#perspectiveDialog .perspective-entry::before{
+ content:'';position:absolute;inset:0 0 auto;height:4px;
+ background:transparent url('assets/perspective-divider-199.png') center/100% 100% no-repeat;
+}
+#perspectiveDialog .perspective-image{height:170px;margin:8px 0 16px;background:transparent}
+#perspectiveDialog .perspective-copy h3{font-size:var(--font-body);line-height:2;margin:0;word-break:keep-all}
+#perspectiveDialog .perspective-close{
+ flex:none;align-self:center;width:164px;height:56px;padding:12px 16px;border:0;border-radius:0;
+ background:transparent url('assets/perspective-close-200.png') center/100% 100% no-repeat;
+ color:#111;font-size:var(--font-body);line-height:1.3;box-shadow:none;
+}
+#perspectiveDialog .perspective-close:hover{filter:brightness(.95)}
+@media(max-width:540px){#perspectiveDialog #perspectiveTitle{font-size:27.6px}}
+@media(max-height:600px){#perspectiveDialog #perspectiveTitle{font-size:25.2px}}
+@media(max-width:600px){
+ #perspectiveDialog .perspective-list{grid-template-columns:minmax(0,1fr)}
+ #perspectiveDialog .perspective-image{height:220px}
+}
+
+/* One large photograph per row, with only category names above the collection. */
+#perspectiveDialog .perspective-list{grid-template-columns:minmax(0,1fr);gap:32px}
+#perspectiveDialog .perspective-tabs{margin-bottom:28px}
+#perspectiveDialog .perspective-tab{align-items:center;justify-content:center}
+#perspectiveDialog .perspective-image{display:block;width:100%;height:auto;margin:12px 0 16px}
+#perspectiveDialog .perspective-image img{display:block;width:100%;height:auto;max-height:min(480px,60dvh);object-fit:contain}
+
+/* Collection choices use the same drawn frame, tinted to the sentence paper. */
+#photoDialog[data-paper-style] .photo-actions,
+#sentenceDialog[data-paper-style] .sentence-actions{
+ gap:16px;padding:12px 20px;border:0;background:transparent;
+}
+#photoDialog[data-paper-style] .photo-actions button,
+#sentenceDialog[data-paper-style] .sentence-actions button{
+ border:0;border-radius:0;min-height:48px;padding:12px 16px;
+ background:transparent var(--sentence-paper-button) center/100% 100% no-repeat;
+ color:#111;box-shadow:none;font-size:var(--font-body);line-height:1.5;
+}
+#photoDialog[data-paper-style] .photo-actions button:hover,
+#sentenceDialog[data-paper-style] .sentence-actions button:hover{
+ background:transparent var(--sentence-paper-button) center/100% 100% no-repeat;
+ color:#111;filter:brightness(.95);
+}
+#photoDialog[data-paper-style] .photo-actions button:disabled,
+#sentenceDialog[data-paper-style] .sentence-actions button:disabled{
+ background:transparent var(--sentence-paper-button) center/100% 100% no-repeat;
+ color:#777;filter:none;opacity:.7;
+}
+@media(max-width:540px){
+ #photoDialog[data-paper-style] .photo-actions,#sentenceDialog[data-paper-style] .sentence-actions{gap:10px;padding:10px 12px}
+}
+
+.grandpa-dialogue[data-character="7"]{
+ background-image:url('assets/character-08-dialogue-203.png');
+ background-size:108.9918% 515.4639%;
+ background-position:64.8485% 38.5236%;background-repeat:no-repeat;
+}
+
+.grandpa-dialogue[data-character="8"]{
+ background-image:url('assets/character-09-dialogue-205.png');
+ background-size:108.9918% 515.4639%;
+ background-position:64.8485% 38.5236%;background-repeat:no-repeat;
+}
+
+.grandpa-dialogue[data-character="9"]{
+ background-image:url('assets/character-10-dialogue-207.png');
+ background-size:108.9918% 515.4639%;
+ background-position:64.8485% 38.5236%;background-repeat:no-repeat;
+}
